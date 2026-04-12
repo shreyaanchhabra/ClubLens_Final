@@ -27,33 +27,40 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
 
   return (
     <div className="space-y-8">
+      {/* Heading 1: Application Link */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Link2 className="w-4 h-4 text-primary" />
           <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Application Link</h2>
         </div>
         <div className="border border-border rounded bg-card p-4 text-xs break-all min-h-[48px] glow-border">
-          <a
-            href={data.applicationLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors"
-          >
-            {data.applicationLink}
-          </a>
+          {data.applicationLink ? (
+            <a
+              href={data.applicationLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors"
+            >
+              {data.applicationLink}
+            </a>
+          ) : (
+            <span className="text-muted-foreground">No data available</span>
+          )}
         </div>
       </section>
 
+      {/* Heading 2: Required Files */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <FileStack className="w-4 h-4 text-accent" />
           <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Required Files</h2>
         </div>
         <div className="border border-border rounded bg-card p-4 text-xs text-muted-foreground leading-relaxed min-h-[48px] glow-border">
-          {data.requiredFiles}
+          {data.requiredFiles || "No data available"}
         </div>
       </section>
 
+      {/* Analyze button */}
       <div>
         <Button
           onClick={handleAnalyze}
@@ -65,6 +72,7 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
         </Button>
       </div>
 
+      {/* Heading 3: Suggestions (shown after clicking Analyze) */}
       {suggestions && (
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div className="flex items-center gap-2 mb-3">

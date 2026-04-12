@@ -25,6 +25,7 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
 
   return (
     <div className="space-y-8">
+      {/* Heading 1: Choose Timeline */}
       <section>
         <div className="flex items-center gap-2 mb-4">
           <Clock className="w-4 h-4 text-primary" />
@@ -65,6 +66,7 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
         </div>
       </section>
 
+      {/* Subheading table: Name, Place, Time */}
       <section>
         <div className="border border-border rounded overflow-hidden glow-border">
           <Table>
@@ -87,7 +89,7 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
               ) : (
                 <TableRow>
                   <TableCell colSpan={3} className="text-center text-muted-foreground py-8 text-xs">
-                    No events found for this timeline.
+                    No data available
                   </TableCell>
                 </TableRow>
               )}

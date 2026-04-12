@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { User, Plus, X, ChevronRight, Terminal } from "lucide-react";
+import { User, Plus, X, ChevronRight, Terminal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClubView } from "@/types/club";
@@ -33,7 +33,7 @@ export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectVi
   };
 
   return (
-    <aside className="w-72 min-h-screen bg-sidebar flex flex-col border-r border-sidebar-border relative overflow-hidden">
+    <aside className="w-72 min-h-screen bg-sidebar flex flex-col border-r border-sidebar-border relative">
       {/* Subtle scanline overlay */}
       <div className="absolute inset-0 scanline pointer-events-none" />
 
@@ -113,50 +113,62 @@ export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectVi
             return (
               <div
                 key={`${club.name}-${club.college}`}
-                className="relative group"
+                className="relative"
                 onMouseEnter={() => setHoveredIndex(i)}
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 <div
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded border transition-all duration-200 cursor-pointer ${
+                  className={`flex flex-col px-3 py-2.5 rounded border transition-all duration-200 cursor-pointer ${
                     isActive
                       ? "border-primary/40 bg-primary/5 glow-primary"
                       : "border-transparent hover:border-border hover:bg-sidebar-muted"
                   }`}
                 >
-                  {/* Hex avatar */}
-                  <div
-                    className={`w-8 h-8 rounded flex items-center justify-center text-[11px] font-bold transition-colors ${
-                      isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-sidebar-muted text-sidebar-foreground border border-border"
-                    }`}
-                  >
-                    {club.name.substring(0, 2).toUpperCase()}
+                  <div className="flex items-center gap-3">
+                    {/* Avatar */}
+                    <div
+                      className={`w-8 h-8 rounded flex items-center justify-center text-[11px] font-bold transition-colors shrink-0 ${
+                        isActive
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-sidebar-muted text-sidebar-foreground border border-border"
+                      }`}
+                    >
+                      {club.name.substring(0, 2).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-sidebar-foreground truncate tracking-wide">
+                        {club.name}
+                      </p>
+                      <p className="text-[9px] text-muted-foreground truncate tracking-wider uppercase">
+                        {club.college}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-sidebar-foreground truncate tracking-wide">
-                      {club.name}
-                    </p>
-                    <p className="text-[9px] text-muted-foreground truncate tracking-wider uppercase">
-                      {club.college}
-                    </p>
+                  {/* Remove button at bottom right */}
+                  <div className="flex justify-end mt-1.5">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveClub(i);
+                      }}
+                      className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-muted-foreground hover:text-destructive transition-colors"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove
+                    </button>
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRemoveClub(i);
-                    }}
-                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
-                    title="Remove"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
                 </div>
 
-                {/* Hover popup */}
+                {/* Hover popup - positioned with fixed strategy to avoid clipping */}
                 {hoveredIndex === i && (
-                  <div className="absolute left-full top-0 ml-2 z-50 border border-primary/20 bg-popover rounded shadow-xl py-1 w-36 glow-primary animate-in fade-in slide-in-from-left-2 duration-150">
+                  <div
+                    className="fixed z-[9999] border border-primary/20 bg-popover rounded shadow-2xl py-1 w-36 glow-primary animate-in fade-in slide-in-from-left-2 duration-150"
+                    style={{
+                      left: "calc(18rem + 8px)",
+                      top: `${document.querySelector(`[data-club-index="${i}"]`)?.getBoundingClientRect().top ?? 0}px`,
+                    }}
+                    data-hover-popup
+                  >
                     <div className="text-[9px] text-muted-foreground uppercase tracking-[0.15em] px-3 py-1.5 border-b border-border">
                       Actions
                     </div>

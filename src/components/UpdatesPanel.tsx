@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { ClubData, ClubEvent } from "@/types/club";
+import { ClubData } from "@/types/club";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Clock } from "lucide-react";
 import { format } from "date-fns";
 
 interface UpdatesPanelProps {
@@ -26,30 +26,39 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-semibold text-foreground mb-4">Choose Timeline</h2>
+        <div className="flex items-center gap-2 mb-4">
+          <Clock className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Choose Timeline</h2>
+        </div>
         <div className="flex items-center gap-3 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="w-44 justify-start text-left font-normal gap-2">
-                <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+              <Button
+                variant="outline"
+                className="w-48 justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+              >
+                <CalendarIcon className="w-3.5 h-3.5 text-primary" />
                 {fromDate ? format(fromDate, "MMM d, yyyy") : "From"}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
+            <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
               <Calendar mode="single" selected={fromDate} onSelect={setFromDate} />
             </PopoverContent>
           </Popover>
 
-          <span className="text-muted-foreground text-sm">to</span>
+          <span className="text-primary text-xs font-bold">→</span>
 
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="w-44 justify-start text-left font-normal gap-2">
-                <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+              <Button
+                variant="outline"
+                className="w-48 justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+              >
+                <CalendarIcon className="w-3.5 h-3.5 text-primary" />
                 {toDate ? format(toDate, "MMM d, yyyy") : "To"}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
+            <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
               <Calendar mode="single" selected={toDate} onSelect={setToDate} />
             </PopoverContent>
           </Popover>
@@ -57,27 +66,27 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
       </section>
 
       <section>
-        <div className="border rounded-lg overflow-hidden">
+        <div className="border border-border rounded overflow-hidden glow-border">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Place</TableHead>
-                <TableHead>Time</TableHead>
+              <TableRow className="bg-muted/50 border-b border-border">
+                <TableHead className="text-[10px] uppercase tracking-[0.15em] text-primary font-bold">Name</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-[0.15em] text-primary font-bold">Place</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-[0.15em] text-primary font-bold">Time</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredEvents.length > 0 ? (
                 filteredEvents.map((event, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">{event.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{event.place}</TableCell>
-                    <TableCell className="text-muted-foreground">{event.time}</TableCell>
+                  <TableRow key={i} className="border-b border-border/50 hover:bg-primary/5 transition-colors">
+                    <TableCell className="text-xs font-medium text-foreground">{event.name}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{event.place}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{event.time}</TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={3} className="text-center text-muted-foreground py-8 text-xs">
                     No events found for this timeline.
                   </TableCell>
                 </TableRow>

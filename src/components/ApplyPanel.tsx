@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubData } from "@/types/club";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Link2, FileStack, Lightbulb } from "lucide-react";
 
 interface ApplyPanelProps {
   data: ClubData;
@@ -16,10 +16,10 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
     setTimeout(() => {
       setSuggestions(
         `Based on the required files for ${data.name}:\n\n` +
-        `• Make sure your resume highlights relevant technical skills and projects.\n` +
-        `• Keep your statement concise and focus on what you can contribute to the club.\n` +
-        `• Mention any prior experience with similar organizations.\n` +
-        `• If a transcript is needed, request an unofficial copy from your registrar early.`
+        `› Make sure your resume highlights relevant technical skills and projects.\n` +
+        `› Keep your statement concise and focus on what you can contribute to the club.\n` +
+        `› Mention any prior experience with similar organizations.\n` +
+        `› If a transcript is needed, request an unofficial copy from your registrar early.`
       );
       setAnalyzing(false);
     }, 1200);
@@ -28,32 +28,50 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-semibold text-foreground mb-3">Application Link</h2>
-        <div className="bg-muted rounded-lg p-4 text-sm text-primary break-all min-h-[48px]">
-          <a href={data.applicationLink} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-80">
+        <div className="flex items-center gap-2 mb-3">
+          <Link2 className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Application Link</h2>
+        </div>
+        <div className="border border-border rounded bg-card p-4 text-xs break-all min-h-[48px] glow-border">
+          <a
+            href={data.applicationLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors"
+          >
             {data.applicationLink}
           </a>
         </div>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-foreground mb-3">Required Files</h2>
-        <div className="bg-muted rounded-lg p-4 text-sm text-muted-foreground leading-relaxed min-h-[48px]">
+        <div className="flex items-center gap-2 mb-3">
+          <FileStack className="w-4 h-4 text-accent" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Required Files</h2>
+        </div>
+        <div className="border border-border rounded bg-card p-4 text-xs text-muted-foreground leading-relaxed min-h-[48px] glow-border">
           {data.requiredFiles}
         </div>
       </section>
 
       <div>
-        <Button onClick={handleAnalyze} disabled={analyzing} className="gap-2">
+        <Button
+          onClick={handleAnalyze}
+          disabled={analyzing}
+          className="gap-2 uppercase tracking-[0.15em] text-[11px] font-bold h-10 px-6"
+        >
           <Sparkles className="w-4 h-4" />
-          {analyzing ? "Analyzing…" : "Analyze"}
+          {analyzing ? "Analyzing..." : "Analyze"}
         </Button>
       </div>
 
       {suggestions && (
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <h3 className="text-lg font-semibold text-foreground mb-3">Suggestions</h3>
-          <div className="bg-accent rounded-lg p-4 text-sm text-accent-foreground whitespace-pre-line leading-relaxed">
+          <div className="flex items-center gap-2 mb-3">
+            <Lightbulb className="w-4 h-4 text-primary" />
+            <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Suggestions</h3>
+          </div>
+          <div className="border border-primary/20 rounded bg-primary/5 p-4 text-xs text-foreground whitespace-pre-line leading-relaxed glow-primary">
             {suggestions}
           </div>
         </section>

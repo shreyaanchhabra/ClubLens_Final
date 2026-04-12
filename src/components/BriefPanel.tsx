@@ -1,5 +1,6 @@
 import { ClubData } from "@/types/club";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FileText, Users } from "lucide-react";
 
 interface BriefPanelProps {
   data: ClubData;
@@ -9,35 +10,41 @@ export default function BriefPanel({ data }: BriefPanelProps) {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-semibold text-foreground mb-3">About</h2>
-        <div className="bg-muted rounded-lg p-4 text-sm text-muted-foreground leading-relaxed min-h-[80px]">
+        <div className="flex items-center gap-2 mb-3">
+          <FileText className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">About</h2>
+        </div>
+        <div className="border border-border rounded bg-card p-4 text-xs text-muted-foreground leading-relaxed min-h-[80px] glow-border">
           {data.about}
         </div>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-foreground mb-3">People</h2>
-        <div className="border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 mb-3">
+          <Users className="w-4 h-4 text-accent" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">People</h2>
+        </div>
+        <div className="border border-border rounded overflow-hidden glow-border">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-[40%]">Role</TableHead>
-                <TableHead>Email</TableHead>
+              <TableRow className="bg-muted/50 border-b border-border">
+                <TableHead className="text-[10px] uppercase tracking-[0.15em] text-primary font-bold w-[40%]">Role</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-[0.15em] text-primary font-bold">Email</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.people.map((person, i) => (
-                <TableRow key={i}>
-                  <TableCell className="font-medium">{person.role}</TableCell>
-                  <TableCell className="text-muted-foreground">{person.email}</TableCell>
+                <TableRow key={i} className="border-b border-border/50 hover:bg-primary/5 transition-colors">
+                  <TableCell className="text-xs font-medium text-foreground">{person.role}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{person.email}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
         <div className="mt-4">
-          <label className="text-sm font-medium text-foreground">PO Email</label>
-          <div className="bg-muted rounded-lg p-3 mt-1 text-sm text-muted-foreground">
+          <label className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">PO Email</label>
+          <div className="border border-border rounded bg-card p-3 mt-1.5 text-xs text-primary glow-border">
             {data.poEmail}
           </div>
         </div>

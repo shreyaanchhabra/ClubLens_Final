@@ -72,18 +72,22 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
         </Button>
       </div>
 
-      {/* Heading 3: Suggestions (shown after clicking Analyze) */}
-      {suggestions && (
-        <section className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="flex items-center gap-2 mb-3">
-            <Lightbulb className="w-4 h-4 text-primary" />
-            <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Suggestions</h3>
-          </div>
-          <div className="border border-primary/20 rounded bg-primary/5 p-4 text-xs text-foreground whitespace-pre-line leading-relaxed glow-primary">
-            {suggestions}
-          </div>
-        </section>
-      )}
+      {/* Heading 3: Suggestions */}
+      <section className={suggestions ? "animate-in fade-in slide-in-from-bottom-2 duration-300" : ""}>
+        <div className="flex items-center gap-2 mb-3">
+          <Lightbulb className="w-4 h-4 text-primary" />
+          <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Suggestions</h3>
+        </div>
+        <div
+          className={`rounded border p-4 text-xs leading-relaxed whitespace-pre-line ${
+            suggestions
+              ? "border-primary/20 bg-primary/5 text-foreground glow-primary"
+              : "border-border bg-card text-muted-foreground glow-border"
+          }`}
+        >
+          {suggestions || "No data available"}
+        </div>
+      </section>
     </div>
   );
 }

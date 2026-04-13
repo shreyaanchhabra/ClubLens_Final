@@ -12,6 +12,17 @@ interface Club {
   college: string;
 }
 
+const createEmptyClubData = (club: Club): ClubData => ({
+  name: club.name,
+  college: club.college,
+  about: "",
+  people: [],
+  poEmail: "",
+  applicationLink: "",
+  requiredFiles: "",
+  events: [],
+});
+
 export default function Index() {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [activeClub, setActiveClub] = useState<Club | null>(null);
@@ -44,7 +55,9 @@ export default function Index() {
     }
   };
 
-  const currentData = activeClub ? clubDataCache[`${activeClub.name}|${activeClub.college}`] : null;
+  const currentData = activeClub
+    ? clubDataCache[`${activeClub.name}|${activeClub.college}`] ?? createEmptyClubData(activeClub)
+    : null;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -95,21 +108,11 @@ export default function Index() {
                 <div className="w-8 h-px bg-border" />
               </div>
             </div>
-          ) : !currentData ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <p className="text-xs text-muted-foreground">
-                No data available for <span className="text-primary font-bold">{activeClub.name}</span> at{" "}
-                <span className="text-primary font-bold">{activeClub.college}</span>.
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-2">
-                Try adding "TQT" at "MIT" or "CSES" at "Stanford" for sample data.
-              </p>
-            </div>
           ) : (
             <div className="animate-in fade-in duration-200">
-              {activeView === "brief" && <BriefPanel data={currentData} />}
-              {activeView === "apply" && <ApplyPanel data={currentData} />}
-              {activeView === "updates" && <UpdatesPanel data={currentData} />}
+              {activeView === "brief" && currentData && <BriefPanel data={currentData} />}
+              {activeView === "apply" && currentData && <ApplyPanel data={currentData} />}
+              {activeView === "updates" && currentData && <UpdatesPanel data={currentData} />}
             </div>
           )}
         </div>

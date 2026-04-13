@@ -31,43 +31,53 @@ export default function UpdatesPanel({ data }: UpdatesPanelProps) {
           <Clock className="w-4 h-4 text-primary" />
           <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Choose Timeline</h2>
         </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-48 justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
-              >
-                <CalendarIcon className="w-3.5 h-3.5 text-primary" />
-                {fromDate ? format(fromDate, "MMM d, yyyy") : "From"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
-              <Calendar mode="single" selected={fromDate} onSelect={setFromDate} />
-            </PopoverContent>
-          </Popover>
+        <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="space-y-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">From</p>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+                >
+                  <CalendarIcon className="w-3.5 h-3.5 text-primary" />
+                  {fromDate ? format(fromDate, "MMM d, yyyy") : "From"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
+                <Calendar mode="single" selected={fromDate} onSelect={setFromDate} />
+              </PopoverContent>
+            </Popover>
+          </div>
 
-          <span className="text-primary text-xs font-bold">→</span>
+          <span className="hidden h-10 items-center justify-center text-primary text-xs font-bold sm:flex">→</span>
 
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-48 justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
-              >
-                <CalendarIcon className="w-3.5 h-3.5 text-primary" />
-                {toDate ? format(toDate, "MMM d, yyyy") : "To"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
-              <Calendar mode="single" selected={toDate} onSelect={setToDate} />
-            </PopoverContent>
-          </Popover>
+          <div className="space-y-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">To</p>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal gap-2 text-xs uppercase tracking-wider border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+                >
+                  <CalendarIcon className="w-3.5 h-3.5 text-primary" />
+                  {toDate ? format(toDate, "MMM d, yyyy") : "To"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 border-border bg-card" align="start">
+                <Calendar mode="single" selected={toDate} onSelect={setToDate} />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
       </section>
 
-      {/* Subheading table: Name, Place, Time */}
+      {/* Heading 2: Events */}
       <section>
+        <div className="flex items-center gap-2 mb-3">
+          <CalendarIcon className="w-4 h-4 text-accent" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Events</h2>
+        </div>
         <div className="border border-border rounded overflow-hidden glow-border">
           <Table>
             <TableHeader>

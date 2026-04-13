@@ -1,6 +1,6 @@
 import { ClubData } from "@/types/club";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileText, Mail, Users } from "lucide-react";
+import { FileText, Users } from "lucide-react";
 
 interface BriefPanelProps {
   data: ClubData;

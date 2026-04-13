@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubData } from "@/types/club";
-import { Sparkles, Link2, FileStack, Lightbulb } from "lucide-react";
+import { Sparkles, Link2, Upload, Lightbulb, FileUp, X } from "lucide-react";
 
 interface ApplyPanelProps {
   data: ClubData;
@@ -10,6 +10,8 @@ interface ApplyPanelProps {
 export default function ApplyPanel({ data }: ApplyPanelProps) {
   const [suggestions, setSuggestions] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAnalyze = () => {
     setAnalyzing(true);
@@ -23,6 +25,16 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
       );
       setAnalyzing(false);
     }, 1200);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setUploadedFile(file);
+  };
+
+  const handleRemoveFile = () => {
+    setUploadedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   return (
@@ -49,14 +61,44 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
         </div>
       </section>
 
-      {/* Heading 2: Required Files */}
+      {/* Heading 2: Upload Resume */}
       <section>
         <div className="flex items-center gap-2 mb-3">
-          <FileStack className="w-4 h-4 text-accent" />
-          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Required Files</h2>
+          <Upload className="w-4 h-4 text-accent" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Upload Resume</h2>
         </div>
-        <div className="border border-border rounded bg-card p-4 text-xs text-muted-foreground leading-relaxed min-h-[48px] glow-border">
-          {data.requiredFiles || "No data available"}
+        <div className="border border-border rounded bg-card p-4 glow-border">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.doc,.docx"
+            onChange={handleFileChange}
+            className="hidden"
+            id="resume-upload"
+          />
+          {uploadedFile ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-foreground">
+                <FileUp className="w-4 h-4 text-primary" />
+                <span className="truncate max-w-[200px]">{uploadedFile.name}</span>
+                <span className="text-muted-foreground">({(uploadedFile.size / 1024).toFixed(1)} KB)</span>
+              </div>
+              <button
+                onClick={handleRemoveFile}
+                className="text-muted-foreground hover:text-destructive transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <label
+              htmlFor="resume-upload"
+              className="flex flex-col items-center justify-center gap-2 py-4 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
+            >
+              <FileUp className="w-6 h-6" />
+              <span className="text-xs">Click to upload your resume (PDF, DOC, DOCX)</span>
+            </label>
+          )}
         </div>
       </section>
 

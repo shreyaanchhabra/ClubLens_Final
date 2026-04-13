@@ -7,33 +7,99 @@ interface ApplyPanelProps {
   data: ClubData;
 }
 
+function extractResumeKeywords(text: string) {
+  const lower = text.toLowerCase();
+  const skills: string[] = [];
+  const keywords = [
+    "python", "java", "javascript", "typescript", "react", "node", "sql",
+    "machine learning", "data analysis", "leadership", "management",
+    "communication", "teamwork", "project management", "research",
+    "design", "marketing", "finance", "engineering", "analytics",
+    "consulting", "entrepreneurship", "product", "strategy", "c++",
+    "html", "css", "aws", "docker", "git", "agile", "scrum",
+  ];
+  for (const kw of keywords) {
+    if (lower.includes(kw)) skills.push(kw);
+  }
+  return skills;
+}
+
+function generateSuggestions(data: ClubData, resumeText: string | null): string {
+  const lines: string[] = [];
+  const clubName = data.name || "this club";
+
+  // Brief-based suggestions
+  if (data.about) {
+    lines.push(`› ${clubName} focuses on "${data.about.slice(0, 80)}..." — tailor your application to align with this mission.`);
+  } else {
+    lines.push(`› Research ${clubName}'s mission and values before applying so you can speak to them directly.`);
+  }
+
+  if (data.people.length > 0) {
+    const roles = data.people.map(p => p.role).join(", ");
+    lines.push(`› The club has key roles: ${roles}. Consider reaching out to learn about the team culture.`);
+  }
+
+  // Resume-based suggestions
+  if (resumeText) {
+    const skills = extractResumeKeywords(resumeText);
+    if (skills.length > 0) {
+      lines.push(`› Your resume highlights: ${skills.slice(0, 5).join(", ")}. Emphasize these skills in your application to ${clubName}.`);
+
+      if (data.about) {
+        const aboutLower = data.about.toLowerCase();
+        const matching = skills.filter(s => aboutLower.includes(s));
+        if (matching.length > 0) {
+          lines.push(`› Great match! Your skills in ${matching.join(", ")} directly align with ${clubName}'s focus.`);
+        } else {
+          lines.push(`› Consider highlighting how your ${skills[0]} experience can bring a fresh perspective to ${clubName}.`);
+        }
+      }
+    } else {
+      lines.push(`› Add more specific technical or leadership keywords to your resume to stand out.`);
+    }
+    lines.push(`› Ensure your resume is concise (1 page preferred) and error-free before submitting.`);
+  } else {
+    lines.push(`› Upload your resume above for personalized suggestions based on your skills and experience.`);
+  }
+
+  lines.push(`› Mention any prior experience with similar organizations or related projects.`);
+
+  return lines.join("\n\n");
+}
+
 export default function ApplyPanel({ data }: ApplyPanelProps) {
   const [suggestions, setSuggestions] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [resumeText, setResumeText] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAnalyze = () => {
     setAnalyzing(true);
     setTimeout(() => {
-      setSuggestions(
-        `Based on the required files for ${data.name}:\n\n` +
-        `› Make sure your resume highlights relevant technical skills and projects.\n` +
-        `› Keep your statement concise and focus on what you can contribute to the club.\n` +
-        `› Mention any prior experience with similar organizations.\n` +
-        `› If a transcript is needed, request an unofficial copy from your registrar early.`
-      );
+      setSuggestions(generateSuggestions(data, resumeText));
       setAnalyzing(false);
     }, 1200);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setUploadedFile(file);
+    if (file) {
+      setUploadedFile(file);
+      // Read text content from file
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target?.result as string;
+        setResumeText(text || null);
+      };
+      reader.readAsText(file);
+    }
   };
 
   const handleRemoveFile = () => {
     setUploadedFile(null);
+    setResumeText(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -71,7 +137,7 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.doc,.docx"
+            accept=".pdf,.doc,.docx,.txt"
             onChange={handleFileChange}
             className="hidden"
             id="resume-upload"
@@ -96,7 +162,7 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
               className="flex flex-col items-center justify-center gap-2 py-4 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
             >
               <FileUp className="w-6 h-6" />
-              <span className="text-xs">Click to upload your resume (PDF, DOC, DOCX)</span>
+              <span className="text-xs">Click to upload your resume (PDF, DOC, DOCX, TXT)</span>
             </label>
           )}
         </div>

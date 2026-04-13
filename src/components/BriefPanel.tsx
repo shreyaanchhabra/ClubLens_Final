@@ -1,6 +1,6 @@
 import { ClubData } from "@/types/club";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileText, Users } from "lucide-react";
+import { FileText, Mail, Users } from "lucide-react";
 
 interface BriefPanelProps {
   data: ClubData;
@@ -53,13 +53,20 @@ export default function BriefPanel({ data }: BriefPanelProps) {
           </Table>
         </div>
 
-        {/* PO Email textbox */}
-        <div className="mt-4">
-          <label className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">PO Email</label>
-          <div className="border border-border rounded bg-card p-3 mt-1.5 text-xs text-primary glow-border">
+        {/* Heading 3: PO Email */}
+        <section className="mt-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Mail className="w-4 h-4 text-primary" />
+            <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">PO Email</h2>
+          </div>
+          <div
+            className={`border border-border rounded bg-card p-4 text-xs leading-relaxed min-h-[48px] glow-border ${
+              data.poEmail ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
             {data.poEmail || "No data available"}
           </div>
-        </div>
+        </section>
       </section>
     </div>
   );

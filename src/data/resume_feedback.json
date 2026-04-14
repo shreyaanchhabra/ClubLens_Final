@@ -1,0 +1,24 @@
+{
+  "evaluated_at": "2026-04-14T00:15:19.736194",
+  "clubs": [
+    {
+      "club_name": "Triton Quantitative Trading",
+      "score": 7.2,
+      "score_reasoning": "The candidate has a strong foundation in computer science and data science, but lacks direct experience in quantitative trading. With some additional learning and experience, they could be a good fit for the club.",
+      "strengths": [
+        "Relevant experience in data science and programming languages such as Python, which can be applied to quantitative trading models",
+        "Strong background in computer science, with a 4.0 GPA and relevant coursework in Data Structures & Algorithms, Discrete Math, and Calculus II",
+        "Experience with data-driven projects, such as improving sales efficiency by 12% through data-driven territory optimization and interactive visualizations"
+      ],
+      "weaknesses": [
+        "Lack of direct experience in quantitative trading, algorithmic trading, or statistical modeling",
+        "No clear evidence of participation in trading competitions or experience with trading platforms"
+      ],
+      "talking_points": [
+        "Emphasize the ability to apply data science skills to quantitative trading models and the potential to learn and grow with the club",
+        "Highlight the strong computer science background and relevant coursework, and express enthusiasm for applying these skills to trading and finance"
+      ],
+      "_raw": null
+    }
+  ]
+}

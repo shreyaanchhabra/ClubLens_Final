@@ -1,0 +1,74 @@
+[
+  {
+    "club_name": "Computer Science and Engineering Society",
+    "scraped_at": "2026-04-13T16:23:18.795104",
+    "description": "The Computer Science and Engineering Society provides opportunities to students beyond what they get in the classroom. The main motto of CSES is to create a passionate and diverse society of talented Computer Scientists and Engineers. We host company sponsored",
+    "key_people": [
+      {
+        "name": "Aryen Singhal",
+        "email": "a3singhal@ucsd.edu"
+      },
+      {
+        "name": "Lucas Hlaing",
+        "email": "mhlaing@ucsd.edu"
+      },
+      {
+        "name": "Pranav Soma",
+        "email": "prsoma@ucsd.edu"
+      },
+      {
+        "name": "Pranav Reddy Bussannagari",
+        "email": "pbussannagari@ucsd.edu"
+      },
+      {
+        "name": "Dhruv Sharma",
+        "email": "d4sharma@ucsd.edu"
+      },
+      {
+        "name": "Unnati Goyal",
+        "email": "ugoyal@ucsd.edu"
+      }
+    ],
+    "contact_email": "cses@ucsd.edu",
+    "links": {
+      "website": "https://csesucsd.com/",
+      "instagram": "https://www.instagram.com/cses_at_ucsd/",
+      "linktree": "https://linktr.ee/ucsdcompscieng",
+      "application": null
+    },
+    "recent_events": [
+      {
+        "name": "CSES Fall GBM",
+        "date": "2025-10-08",
+        "description": "A general body meeting held in the Qualcomm Room.",
+        "source": "website"
+      },
+      {
+        "name": "CSES Bonfire",
+        "date": "2025-10-03",
+        "description": "A social gathering event held at La Jolla Shores.",
+        "source": "website"
+      },
+      {
+        "name": "CSES x HealthLink Startup Fair",
+        "date": "2024-04-18",
+        "description": "A startup fair event hosted at Franklin Antonio Hall, likely focused on health-related startups.",
+        "source": "website"
+      },
+      {
+        "name": "CSE Society End of Quarter Celebration",
+        "date": "2023-11-29",
+        "description": "An end-of-quarter celebration held in PC West Ballroom B.",
+        "source": "website"
+      },
+      {
+        "name": "CSE Society Career Fair",
+        "date": "2023-11-22",
+        "description": "A career fair event held in PC West Ballroom.",
+        "source": "website"
+      }
+    ],
+    "application_questions": [],
+    "errors": []
+  }
+]

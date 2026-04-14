@@ -1,105 +1,81 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubData } from "@/types/club";
-import { Sparkles, Link2, Upload, Lightbulb, FileUp, X } from "lucide-react";
+import { toast } from "sonner";
+import { Sparkles, Link2, Upload, FileUp, X, Target, CheckCircle2, XCircle, MessageSquare } from "lucide-react";
 
 interface ApplyPanelProps {
   data: ClubData;
+  onAnalyzed?: () => void;
 }
 
-function extractResumeKeywords(text: string) {
-  const lower = text.toLowerCase();
-  const skills: string[] = [];
-  const keywords = [
-    "python", "java", "javascript", "typescript", "react", "node", "sql",
-    "machine learning", "data analysis", "leadership", "management",
-    "communication", "teamwork", "project management", "research",
-    "design", "marketing", "finance", "engineering", "analytics",
-    "consulting", "entrepreneurship", "product", "strategy", "c++",
-    "html", "css", "aws", "docker", "git", "agile", "scrum",
-  ];
-  for (const kw of keywords) {
-    if (lower.includes(kw)) skills.push(kw);
-  }
-  return skills;
+interface EvaluationData {
+  score: number | null;
+  score_reasoning: string;
+  strengths: string[];
+  weaknesses: string[];
+  talking_points: string[];
+  _error?: string;
 }
 
-function generateSuggestions(data: ClubData, resumeText: string | null): string {
-  const lines: string[] = [];
-  const clubName = data.name || "this club";
-
-  // Brief-based suggestions
-  if (data.about) {
-    lines.push(`› ${clubName} focuses on "${data.about.slice(0, 80)}..." — tailor your application to align with this mission.`);
-  } else {
-    lines.push(`› Research ${clubName}'s mission and values before applying so you can speak to them directly.`);
-  }
-
-  if (data.people.length > 0) {
-    const roles = data.people.map(p => p.role).join(", ");
-    lines.push(`› The club has key roles: ${roles}. Consider reaching out to learn about the team culture.`);
-  }
-
-  // Resume-based suggestions
-  if (resumeText) {
-    const skills = extractResumeKeywords(resumeText);
-    if (skills.length > 0) {
-      lines.push(`› Your resume highlights: ${skills.slice(0, 5).join(", ")}. Emphasize these skills in your application to ${clubName}.`);
-
-      if (data.about) {
-        const aboutLower = data.about.toLowerCase();
-        const matching = skills.filter(s => aboutLower.includes(s));
-        if (matching.length > 0) {
-          lines.push(`› Great match! Your skills in ${matching.join(", ")} directly align with ${clubName}'s focus.`);
-        } else {
-          lines.push(`› Consider highlighting how your ${skills[0]} experience can bring a fresh perspective to ${clubName}.`);
-        }
-      }
-    } else {
-      lines.push(`› Add more specific technical or leadership keywords to your resume to stand out.`);
-    }
-    lines.push(`› Ensure your resume is concise (1 page preferred) and error-free before submitting.`);
-  } else {
-    lines.push(`› Upload your resume above for personalized suggestions based on your skills and experience.`);
-  }
-
-  lines.push(`› Mention any prior experience with similar organizations or related projects.`);
-
-  return lines.join("\n\n");
-}
-
-export default function ApplyPanel({ data }: ApplyPanelProps) {
-  const [suggestions, setSuggestions] = useState<string | null>(null);
+export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
+  const [evaluation, setEvaluation] = useState<EvaluationData | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [resumeText, setResumeText] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
+    if (!uploadedFile) {
+      toast.error("Please upload your resume to begin evaluation!");
+      return;
+    }
     setAnalyzing(true);
-    setTimeout(() => {
-      setSuggestions(generateSuggestions(data, resumeText));
+    setHasAnalyzed(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("resume", uploadedFile);
+
+      const res = await fetch("http://localhost:8000/feedback", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (res.ok) {
+        const result = await res.json();
+        if (result && result.clubs) {
+          const foundEval = result.clubs.find(
+            (c: any) => c.club_name?.toLowerCase().includes(data.name.toLowerCase()) || data.name.toLowerCase().includes(c.club_name?.toLowerCase())
+          );
+          setEvaluation(foundEval || null);
+          setHasAnalyzed(true);
+          onAnalyzed?.();
+        } else {
+          setEvaluation(null);
+          setHasAnalyzed(true);
+        }
+      } else {
+        toast.error("Failed to get response from AI agent.");
+        setHasAnalyzed(true);
+      }
+    } catch (e) {
+      toast.error("Server unresponsive. Is the backend running?");
+      setHasAnalyzed(true);
+    } finally {
       setAnalyzing(false);
-    }, 1200);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setUploadedFile(file);
-      // Read text content from file
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const text = ev.target?.result as string;
-        setResumeText(text || null);
-      };
-      reader.readAsText(file);
     }
   };
 
   const handleRemoveFile = () => {
     setUploadedFile(null);
-    setResumeText(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -180,22 +156,134 @@ export default function ApplyPanel({ data }: ApplyPanelProps) {
         </Button>
       </div>
 
-      {/* Heading 3: Suggestions */}
-      <section className={suggestions ? "animate-in fade-in slide-in-from-bottom-2 duration-300" : ""}>
-        <div className="flex items-center gap-2 mb-3">
-          <Lightbulb className="w-4 h-4 text-primary" />
-          <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground">Suggestions</h3>
+      {/* Analyze Component Results */}
+      {evaluation && evaluation.score !== null && (
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300 relative">
+          
+          {/* Beautiful Score section */}
+          <div className="flex flex-col md:flex-row items-center md:items-start gap-8 border border-primary/20 bg-primary/5 rounded-lg p-6 glow-primary">
+            <div className="flex flex-col items-center justify-center shrink-0 mt-2">
+               <div className="relative w-28 h-28 flex items-center justify-center">
+                 <svg className="absolute inset-0 w-full h-full transform -rotate-90">
+                   {/* Background Circle */}
+                   <circle cx="56" cy="56" r="50" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-primary/10" />
+                   {/* Progress Circle */}
+                   <circle 
+                     cx="56" cy="56" r="50" 
+                     stroke="currentColor" 
+                     strokeWidth="8" 
+                     fill="transparent" 
+                     className="text-primary transition-all duration-1000 ease-out" 
+                     strokeLinecap="round"
+                     strokeDasharray="314" 
+                     strokeDashoffset={`${314 - (314 * (evaluation.score || 0)) / 10}`} 
+                   />
+                 </svg>
+                 <div className="flex items-baseline">
+                   <span className="text-4xl font-bold text-primary text-glow">{evaluation.score}</span>
+                   <span className="text-sm font-bold text-primary/50 ml-1">/10</span>
+                 </div>
+               </div>
+            </div>
+            
+            <div className="flex flex-col flex-1">
+              <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground mb-3 flex items-center gap-2">
+                <Target className="w-4 h-4 text-primary" />
+                Score Reasoning
+              </h3>
+              <div className="bg-card/50 border border-border p-4 rounded text-sm text-muted-foreground leading-relaxed italic glow-border">
+                "{evaluation.score_reasoning || "No reasoning provided."}"
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             {/* Strengths */}
+             <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-green-500/30 transition-colors">
+                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 font-bold" />
+                  STRENGTHS
+                </h3>
+                <ul className="space-y-3">
+                  {evaluation.strengths?.length > 0 ? evaluation.strengths.map((s, i) => (
+                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
+                      <span className="text-green-500 mt-0.5 font-black shrink-0">+</span>
+                      <span>{s}</span>
+                    </li>
+                  )) : (
+                    <span className="text-muted-foreground text-xs italic">No specific strengths highlighted</span>
+                  )}
+                </ul>
+             </div>
+
+             {/* Weaknesses */}
+             <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-red-500/30 transition-colors">
+                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
+                  <XCircle className="w-4 h-4 text-red-500 font-bold" />
+                  WEAKNESSES
+                </h3>
+                <ul className="space-y-3">
+                  {evaluation.weaknesses?.length > 0 ? evaluation.weaknesses.map((w, i) => (
+                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
+                      <span className="text-red-500 mt-0.5 font-black shrink-0">-</span>
+                      <span>{w}</span>
+                    </li>
+                  )) : (
+                    <span className="text-muted-foreground text-xs italic">No specific weaknesses found</span>
+                  )}
+                </ul>
+             </div>
+          </div>
+
+          {/* Talking Points */}
+          <div className="border border-border bg-card rounded-lg p-6 glow-border hover:border-blue-500/30 transition-colors">
+            <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-5 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-blue-500" />
+              TALKING POINTS FOR INTERVIEW
+            </h3>
+            <div className="grid gap-3">
+              {evaluation.talking_points?.length > 0 ? evaluation.talking_points.map((t, i) => (
+                <div key={i} className="text-xs text-muted-foreground flex items-start gap-3 bg-muted/30 hover:bg-muted/50 transition-colors p-3.5 rounded border border-border/50">
+                  <span className="text-blue-500 font-bold tracking-widest uppercase text-[10px] shrink-0 mt-0.5">#{i+1}</span>
+                  <span className="leading-relaxed">{t}</span>
+                </div>
+              )) : (
+                <span className="text-muted-foreground text-xs italic">No talking points generated</span>
+              )}
+            </div>
+          </div>
         </div>
-        <div
-          className={`rounded border p-4 text-xs leading-relaxed whitespace-pre-line ${
-            suggestions
-              ? "border-primary/20 bg-primary/5 text-foreground glow-primary"
-              : "border-border bg-card text-muted-foreground glow-border"
-          }`}
-        >
-          {suggestions || "No data available"}
+      )}
+
+      {/* API Error Component */}
+      {evaluation && evaluation.score === null && evaluation._error && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="border border-destructive/30 bg-destructive/5 rounded-lg p-6 glow-border">
+            <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-destructive mb-3 flex items-center gap-2">
+              <XCircle className="w-5 h-5" />
+              Evaluation Engine Failure
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+              The AI Agent failed to properly evaluate the resume. This usually happens if the AI model hallucinated or produced an invalid response format that the backend could not parse securely.
+            </p>
+            <div className="bg-background rounded border border-border p-3 overflow-auto max-h-40">
+              <code className="text-[10px] text-destructive font-mono whitespace-pre-wrap break-words">
+                {evaluation._error}
+              </code>
+            </div>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-4 text-right">
+              Please click analyze to retry
+            </p>
+          </div>
         </div>
-      </section>
+      )}
+
+      {/* Fallback if analysis clicked but no data found in agent outputs */}
+      {!evaluation && hasAnalyzed && !analyzing && (
+        <div className="text-center text-xs text-muted-foreground animate-in fade-in slide-in-from-bottom-2 p-6 border border-border bg-card rounded">
+          Please upload your resume and run the scraper & evaluator agent globally on the backend first!
+        </div>
+      )}
     </div>
   );
 }

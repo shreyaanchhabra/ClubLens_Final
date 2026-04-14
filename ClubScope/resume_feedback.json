@@ -1,0 +1,25 @@
+{
+  "resume_file": "Resume (2).pdf",
+  "evaluated_at": "2026-04-13T17:29:13.392308",
+  "clubs": [
+    {
+      "club_name": "Computer Science and Engineering Society",
+      "score": 7.8,
+      "score_reasoning": "The candidate has a strong foundation in computer science and relevant experience in full-stack development, but could improve by highlighting more direct involvement in company-sponsored events and open-source projects, which are key aspects of the Computer Science and Engineering Society.",
+      "strengths": [
+        "Relevant coursework in Data Structures & Algorithms, Discrete Math, and Calculus II",
+        "Experience with full-stack development using MERN stack and collaboration with designers in Figma",
+        "Leadership experience as Team Lead in the Mine2Mine Project and Developer at UCSD Computer Science Society"
+      ],
+      "weaknesses": [
+        "Lack of direct mention of participation in company-sponsored events or career fairs, which is a key aspect of the Computer Science and Engineering Society",
+        "No clear indication of contributions to open-source projects or involvement in the broader computer science community beyond UCSD"
+      ],
+      "talking_points": [
+        "Emphasize the passion for creating a diverse and talented community of computer scientists and engineers, as mentioned in the club description",
+        "Highlight the experience in building a talent-matching platform and its potential applications in the computer science industry"
+      ],
+      "_raw": null
+    }
+  ]
+}

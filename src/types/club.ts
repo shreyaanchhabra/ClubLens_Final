@@ -5,8 +5,10 @@ export interface ClubPerson {
 
 export interface ClubEvent {
   name: string;
-  place: string;
-  time: string;
+  date: string;
+  description: string;
+  source: string;
+  link?: string;
 }
 
 export interface ClubData {

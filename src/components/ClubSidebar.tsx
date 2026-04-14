@@ -15,9 +15,10 @@ interface ClubSidebarProps {
   onRemoveClub: (index: number) => void;
   onSelectView: (club: Club, view: ClubView) => void;
   activeClub: Club | null;
+  isScraping?: boolean;
 }
 
-export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectView, activeClub }: ClubSidebarProps) {
+export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectView, activeClub, isScraping }: ClubSidebarProps) {
   const [adding, setAdding] = useState(false);
   const [clubName, setClubName] = useState("");
   const [collegeName, setCollegeName] = useState("");
@@ -76,8 +77,9 @@ export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectVi
             </div>
             {clubs.length < 10 && (
               <button
+                disabled={isScraping}
                 onClick={() => setAdding(true)}
-                className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-primary/70 hover:text-primary transition-colors"
+                className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-primary/70 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3 h-3" /> Add
               </button>
@@ -89,21 +91,23 @@ export default function ClubSidebar({ clubs, onAddClub, onRemoveClub, onSelectVi
               <Input
                 placeholder="club_name"
                 value={clubName}
+                disabled={isScraping}
                 onChange={(e) => setClubName(e.target.value)}
                 className="h-8 text-xs bg-background border-border text-foreground placeholder:text-muted-foreground font-mono"
               />
               <Input
                 placeholder="college_name"
                 value={collegeName}
+                disabled={isScraping}
                 onChange={(e) => setCollegeName(e.target.value)}
                 className="h-8 text-xs bg-background border-border text-foreground placeholder:text-muted-foreground font-mono"
-                onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+                onKeyDown={(e) => e.key === "Enter" && !isScraping && handleAdd()}
               />
               <div className="flex gap-2">
-                <Button size="sm" className="h-7 text-xs flex-1 font-mono uppercase tracking-wider" onClick={handleAdd}>
+                <Button disabled={isScraping} size="sm" className="h-7 text-xs flex-1 font-mono uppercase tracking-wider" onClick={handleAdd}>
                   Confirm
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 text-xs font-mono uppercase tracking-wider" onClick={() => setAdding(false)}>
+                <Button disabled={isScraping} size="sm" variant="outline" className="h-7 text-xs font-mono uppercase tracking-wider" onClick={() => setAdding(false)}>
                   Cancel
                 </Button>
               </div>

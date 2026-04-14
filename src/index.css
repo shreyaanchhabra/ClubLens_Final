@@ -1,10 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
 
-@layer base {
+@tailwind base;
+@tailwind components;
+@tailwind utilities;@layer base {
   :root {
     --background: 230 15% 8%;
     --foreground: 180 10% 88%;

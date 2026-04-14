@@ -1,4 +1,5 @@
 import { ClubData } from "@/types/club";
+import agentClubData from "./club_data.json";
 
 export const sampleClubDatabase: Record<string, ClubData> = {
   "TQT|MIT": {
@@ -14,8 +15,8 @@ export const sampleClubDatabase: Record<string, ClubData> = {
     applicationLink: "https://forms.tqt.mit.edu/apply",
     requiredFiles: "Resume (PDF), Statement of Interest (max 500 words), Transcript (unofficial accepted)",
     events: [
-      { name: "Quantum Hackathon", place: "Building 26, Room 110", time: "2026-05-10 10:00 AM" },
-      { name: "Guest Lecture: Dr. Aaronson", place: "Kresge Auditorium", time: "2026-04-28 3:00 PM" },
+      { name: "Quantum Hackathon", date: "2026-05-10", description: "Annual hackathon focused on quantum computing challenges held in Building 26.", source: "website" },
+      { name: "Guest Lecture: Dr. Aaronson", date: "2026-04-28", description: "Scott Aaronson speaks on recent advances in quantum complexity theory.", source: "website" },
     ],
   },
   "CSES|Stanford": {
@@ -30,13 +31,39 @@ export const sampleClubDatabase: Record<string, ClubData> = {
     applicationLink: "https://cses.stanford.edu/join",
     requiredFiles: "Resume (PDF), Short Essay on why you want to join (max 300 words)",
     events: [
-      { name: "Spring Career Fair", place: "Huang Engineering Center", time: "2026-04-20 11:00 AM" },
-      { name: "LeetCode Night", place: "Gates B01", time: "2026-05-02 7:00 PM" },
-      { name: "Industry Panel", place: "Hewlett 200", time: "2026-05-15 4:00 PM" },
+      { name: "Spring Career Fair", date: "2026-04-20", description: "Annual career fair connecting students with top tech companies at Huang Engineering Center.", source: "website" },
+      { name: "LeetCode Night", date: "2026-05-02", description: "Collaborative competitive programming session open to all skill levels.", source: "website" },
+      { name: "Industry Panel", date: "2026-05-15", description: "Panel of industry professionals discussing career paths in software engineering.", source: "website" },
     ],
   },
 };
 
 export function getClubData(name: string, college: string): ClubData | null {
+  const agentClub = (agentClubData as any[]).find(
+    (c: any) => c.club_name?.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(c.club_name?.toLowerCase())
+  );
+
+  if (agentClub) {
+    return {
+      name: agentClub.club_name,
+      college: college,
+      about: agentClub.description || "",
+      people: agentClub.key_people ? agentClub.key_people.map((p: any) => ({
+        role: p.name,
+        email: p.email || ""
+      })) : [],
+      poEmail: agentClub.contact_email || "",
+      applicationLink: agentClub.links?.application || agentClub.links?.linktree || agentClub.links?.website || "",
+      requiredFiles: "Resume",
+      events: agentClub.recent_events ? agentClub.recent_events.map((e: any) => ({
+        name: e.name,
+        date: e.date || "TBD",
+        description: e.description || "",
+        source: e.source || "website",
+        link: e.link || null,
+      })) : [],
+    };
+  }
+
   return sampleClubDatabase[`${name}|${college}`] || null;
 }

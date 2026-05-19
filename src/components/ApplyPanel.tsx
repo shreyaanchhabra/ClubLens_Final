@@ -1,11 +1,13 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubData } from "@/types/club";
+import { apiUrl } from "@/lib/api";
 import { toast } from "sonner";
 import { Sparkles, Link2, Upload, FileUp, X, Target, CheckCircle2, XCircle, MessageSquare } from "lucide-react";
 
 interface ApplyPanelProps {
   data: ClubData;
+  sessionId: string | null;
   onAnalyzed?: () => void;
 }
 
@@ -18,7 +20,7 @@ interface EvaluationData {
   _error?: string;
 }
 
-export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
+export default function ApplyPanel({ data, sessionId, onAnalyzed }: ApplyPanelProps) {
   const [evaluation, setEvaluation] = useState<EvaluationData | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
@@ -30,14 +32,19 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
       toast.error("Please upload your resume to begin evaluation!");
       return;
     }
+    if (!sessionId) {
+      toast.error("No active session. Please add a club first.");
+      return;
+    }
     setAnalyzing(true);
     setHasAnalyzed(false);
 
     try {
       const formData = new FormData();
       formData.append("resume", uploadedFile);
+      formData.append("session_id", sessionId);
 
-      const res = await fetch("http://localhost:8000/feedback", {
+      const res = await fetch(apiUrl("/feedback"), {
         method: "POST",
         body: formData,
       });

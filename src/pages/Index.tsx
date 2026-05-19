@@ -6,6 +6,7 @@ import UpdatesPanel from "@/components/UpdatesPanel";
 import RightSidebar from "@/components/RightSidebar";
 import { ClubView, ClubData, ClubEvent } from "@/types/club";
 import { getClubData } from "@/data/sampleClubs";
+import { apiUrl } from "@/lib/api";
 import { Telescope, Scan, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +34,7 @@ export default function Index() {
   const [isScraping, setIsScraping] = useState(false);
   const [scrapingTarget, setScrapingTarget] = useState("");
   const [resumeAnalyzed, setResumeAnalyzed] = useState<Record<string, boolean>>({});
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   const handleResumeAnalyzed = () => {
     if (activeClub) {
@@ -49,13 +51,16 @@ export default function Index() {
     setScrapingTarget(name);
 
     try {
-      const res = await fetch("http://localhost:8000/scrape", {
+      const res = await fetch(apiUrl("/scrape"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clubs: [name] })
+        body: JSON.stringify({ clubs: [name], session_id: sessionId })
       });
       if (res.ok) {
-        const data = await res.json();
+        const payload = await res.json();
+        // Backend returns { session_id, clubs: [...] }.
+        if (payload?.session_id) setSessionId(payload.session_id);
+        const data = payload?.clubs ?? [];
         if (data && data.length > 0) {
           const agentClub = data[0];
           if (!agentClub.error) {
@@ -184,7 +189,7 @@ export default function Index() {
               <div className="animate-in fade-in duration-200">
                 {activeView === "brief" && currentData && <BriefPanel data={currentData} />}
                 {activeView === "apply" && currentData && (
-                  <ApplyPanel data={currentData} onAnalyzed={handleResumeAnalyzed} />
+                  <ApplyPanel data={currentData} sessionId={sessionId} onAnalyzed={handleResumeAnalyzed} />
                 )}
                 {activeView === "updates" && currentData && <UpdatesPanel data={currentData} />}
               </div>

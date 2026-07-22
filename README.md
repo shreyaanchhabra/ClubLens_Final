@@ -6,7 +6,7 @@ ClubLens is a research tool for college students to discover, track, and apply t
 
 - **Brief** — club description, key people, and contact info scraped automatically
 - **Apply** — direct application link + resume analysis with a 0–10 fit score, strengths, weaknesses, and interview prep
-- **Updates** — recent events pulled from the club's web presence
+- **Updates** — recent events pulled from the club's social media handles and other web platforms.
 
 ## Stack
 

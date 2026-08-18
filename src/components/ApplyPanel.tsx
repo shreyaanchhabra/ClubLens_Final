@@ -1,87 +1,44 @@
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ClubData } from "@/types/club";
+import { ClubData, EvaluationData } from "@/types/club";
 import { toast } from "sonner";
 import { Sparkles, Link2, Upload, FileUp, X, Target, CheckCircle2, XCircle, MessageSquare } from "lucide-react";
 
 interface ApplyPanelProps {
   data: ClubData;
-  onAnalyzed?: () => void;
+  resumeFile: File | null;
+  onUploadFile: (file: File | null) => void;
+  evaluation: EvaluationData | null;
+  isAnalyzing: boolean;
+  onAnalyze: () => void;
 }
 
-interface EvaluationData {
-  score: number | null;
-  score_reasoning: string;
-  strengths: string[];
-  weaknesses: string[];
-  talking_points: string[];
-  _error?: string;
-}
-
-export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
-  const [evaluation, setEvaluation] = useState<EvaluationData | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
+export default function ApplyPanel({ data, resumeFile, onUploadFile, evaluation, isAnalyzing, onAnalyze }: ApplyPanelProps) {
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleAnalyze = async () => {
-    if (!uploadedFile) {
+  const handleAnalyze = () => {
+    if (!resumeFile) {
       toast.error("Please upload your resume to begin evaluation!");
       return;
     }
-    setAnalyzing(true);
-    setHasAnalyzed(false);
-
-    try {
-      const formData = new FormData();
-      formData.append("resume", uploadedFile);
-
-      const res = await fetch("http://localhost:8000/feedback", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (res.ok) {
-        const result = await res.json();
-        if (result && result.clubs) {
-          const foundEval = result.clubs.find(
-            (c: any) => c.club_name?.toLowerCase().includes(data.name.toLowerCase()) || data.name.toLowerCase().includes(c.club_name?.toLowerCase())
-          );
-          setEvaluation(foundEval || null);
-          setHasAnalyzed(true);
-          onAnalyzed?.();
-        } else {
-          setEvaluation(null);
-          setHasAnalyzed(true);
-        }
-      } else {
-        toast.error("Failed to get response from AI agent.");
-        setHasAnalyzed(true);
-      }
-    } catch (e) {
-      toast.error("Server unresponsive. Is the backend running?");
-      setHasAnalyzed(true);
-    } finally {
-      setAnalyzing(false);
-    }
+    setHasAnalyzed(true);
+    onAnalyze();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setUploadedFile(file);
-    }
+    if (file) onUploadFile(file);
   };
 
   const handleRemoveFile = () => {
-    setUploadedFile(null);
+    onUploadFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   return (
     <div className="space-y-8">
-      {/* Heading 1: Application Link */}
+      {/* Application Link */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Link2 className="w-4 h-4 text-primary" />
@@ -103,7 +60,7 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
         </div>
       </section>
 
-      {/* Heading 2: Upload Resume */}
+      {/* Upload Resume */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Upload className="w-4 h-4 text-accent" />
@@ -118,17 +75,14 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
             className="hidden"
             id="resume-upload"
           />
-          {uploadedFile ? (
+          {resumeFile ? (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-foreground">
                 <FileUp className="w-4 h-4 text-primary" />
-                <span className="truncate max-w-[200px]">{uploadedFile.name}</span>
-                <span className="text-muted-foreground">({(uploadedFile.size / 1024).toFixed(1)} KB)</span>
+                <span className="truncate max-w-[200px]">{resumeFile.name}</span>
+                <span className="text-muted-foreground">({(resumeFile.size / 1024).toFixed(1)} KB)</span>
               </div>
-              <button
-                onClick={handleRemoveFile}
-                className="text-muted-foreground hover:text-destructive transition-colors"
-              >
+              <button onClick={handleRemoveFile} className="text-muted-foreground hover:text-destructive transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -148,44 +102,39 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
       <div>
         <Button
           onClick={handleAnalyze}
-          disabled={analyzing}
+          disabled={isAnalyzing}
           className="gap-2 uppercase tracking-[0.15em] text-[11px] font-bold h-10 px-6"
         >
           <Sparkles className="w-4 h-4" />
-          {analyzing ? "Analyzing..." : "Analyze"}
+          {isAnalyzing ? "Analyzing..." : "Analyze"}
         </Button>
       </div>
 
-      {/* Analyze Component Results */}
+      {/* Evaluation results */}
       {evaluation && evaluation.score !== null && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300 relative">
-          
-          {/* Beautiful Score section */}
           <div className="flex flex-col md:flex-row items-center md:items-start gap-8 border border-primary/20 bg-primary/5 rounded-lg p-6 glow-primary">
             <div className="flex flex-col items-center justify-center shrink-0 mt-2">
-               <div className="relative w-28 h-28 flex items-center justify-center">
-                 <svg className="absolute inset-0 w-full h-full transform -rotate-90">
-                   {/* Background Circle */}
-                   <circle cx="56" cy="56" r="50" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-primary/10" />
-                   {/* Progress Circle */}
-                   <circle 
-                     cx="56" cy="56" r="50" 
-                     stroke="currentColor" 
-                     strokeWidth="8" 
-                     fill="transparent" 
-                     className="text-primary transition-all duration-1000 ease-out" 
-                     strokeLinecap="round"
-                     strokeDasharray="314" 
-                     strokeDashoffset={`${314 - (314 * (evaluation.score || 0)) / 10}`} 
-                   />
-                 </svg>
-                 <div className="flex items-baseline">
-                   <span className="text-4xl font-bold text-primary text-glow">{evaluation.score}</span>
-                   <span className="text-sm font-bold text-primary/50 ml-1">/10</span>
-                 </div>
-               </div>
+              <div className="relative w-28 h-28 flex items-center justify-center">
+                <svg className="absolute inset-0 w-full h-full transform -rotate-90">
+                  <circle cx="56" cy="56" r="50" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-primary/10" />
+                  <circle
+                    cx="56" cy="56" r="50"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    fill="transparent"
+                    className="text-primary transition-all duration-1000 ease-out"
+                    strokeLinecap="round"
+                    strokeDasharray="314"
+                    strokeDashoffset={`${314 - (314 * (evaluation.score || 0)) / 10}`}
+                  />
+                </svg>
+                <div className="flex items-baseline">
+                  <span className="text-4xl font-bold text-primary text-glow">{evaluation.score}</span>
+                  <span className="text-sm font-bold text-primary/50 ml-1">/10</span>
+                </div>
+              </div>
             </div>
-            
             <div className="flex flex-col flex-1">
               <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-foreground mb-3 flex items-center gap-2">
                 <Target className="w-4 h-4 text-primary" />
@@ -198,44 +147,37 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             {/* Strengths */}
-             <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-green-500/30 transition-colors">
-                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 font-bold" />
-                  STRENGTHS
-                </h3>
-                <ul className="space-y-3">
-                  {evaluation.strengths?.length > 0 ? evaluation.strengths.map((s, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
-                      <span className="text-green-500 mt-0.5 font-black shrink-0">+</span>
-                      <span>{s}</span>
-                    </li>
-                  )) : (
-                    <span className="text-muted-foreground text-xs italic">No specific strengths highlighted</span>
-                  )}
-                </ul>
-             </div>
+            <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-green-500/30 transition-colors">
+              <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-500 font-bold" />
+                STRENGTHS
+              </h3>
+              <ul className="space-y-3">
+                {evaluation.strengths?.length > 0 ? evaluation.strengths.map((s, i) => (
+                  <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
+                    <span className="text-green-500 mt-0.5 font-black shrink-0">+</span>
+                    <span>{s}</span>
+                  </li>
+                )) : <span className="text-muted-foreground text-xs italic">No specific strengths highlighted</span>}
+              </ul>
+            </div>
 
-             {/* Weaknesses */}
-             <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-red-500/30 transition-colors">
-                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
-                  <XCircle className="w-4 h-4 text-red-500 font-bold" />
-                  WEAKNESSES
-                </h3>
-                <ul className="space-y-3">
-                  {evaluation.weaknesses?.length > 0 ? evaluation.weaknesses.map((w, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
-                      <span className="text-red-500 mt-0.5 font-black shrink-0">-</span>
-                      <span>{w}</span>
-                    </li>
-                  )) : (
-                    <span className="text-muted-foreground text-xs italic">No specific weaknesses found</span>
-                  )}
-                </ul>
-             </div>
+            <div className="border border-border bg-card rounded-lg p-5 glow-border hover:border-red-500/30 transition-colors">
+              <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-4 flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-red-500 font-bold" />
+                WEAKNESSES
+              </h3>
+              <ul className="space-y-3">
+                {evaluation.weaknesses?.length > 0 ? evaluation.weaknesses.map((w, i) => (
+                  <li key={i} className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed">
+                    <span className="text-red-500 mt-0.5 font-black shrink-0">-</span>
+                    <span>{w}</span>
+                  </li>
+                )) : <span className="text-muted-foreground text-xs italic">No specific weaknesses found</span>}
+              </ul>
+            </div>
           </div>
 
-          {/* Talking Points */}
           <div className="border border-border bg-card rounded-lg p-6 glow-border hover:border-blue-500/30 transition-colors">
             <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-foreground mb-5 flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-blue-500" />
@@ -244,18 +186,16 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
             <div className="grid gap-3">
               {evaluation.talking_points?.length > 0 ? evaluation.talking_points.map((t, i) => (
                 <div key={i} className="text-xs text-muted-foreground flex items-start gap-3 bg-muted/30 hover:bg-muted/50 transition-colors p-3.5 rounded border border-border/50">
-                  <span className="text-blue-500 font-bold tracking-widest uppercase text-[10px] shrink-0 mt-0.5">#{i+1}</span>
+                  <span className="text-blue-500 font-bold tracking-widest uppercase text-[10px] shrink-0 mt-0.5">#{i + 1}</span>
                   <span className="leading-relaxed">{t}</span>
                 </div>
-              )) : (
-                <span className="text-muted-foreground text-xs italic">No talking points generated</span>
-              )}
+              )) : <span className="text-muted-foreground text-xs italic">No talking points generated</span>}
             </div>
           </div>
         </div>
       )}
 
-      {/* API Error Component */}
+      {/* API Error */}
       {evaluation && evaluation.score === null && evaluation._error && (
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div className="border border-destructive/30 bg-destructive/5 rounded-lg p-6 glow-border">
@@ -264,7 +204,7 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
               Evaluation Engine Failure
             </h3>
             <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-              The AI Agent failed to properly evaluate the resume. This usually happens if the AI model hallucinated or produced an invalid response format that the backend could not parse securely.
+              The AI Agent failed to properly evaluate the resume.
             </p>
             <div className="bg-background rounded border border-border p-3 overflow-auto max-h-40">
               <code className="text-[10px] text-destructive font-mono whitespace-pre-wrap break-words">
@@ -278,10 +218,10 @@ export default function ApplyPanel({ data, onAnalyzed }: ApplyPanelProps) {
         </div>
       )}
 
-      {/* Fallback if analysis clicked but no data found in agent outputs */}
-      {!evaluation && hasAnalyzed && !analyzing && (
+      {/* Fallback */}
+      {!evaluation && hasAnalyzed && !isAnalyzing && (
         <div className="text-center text-xs text-muted-foreground animate-in fade-in slide-in-from-bottom-2 p-6 border border-border bg-card rounded">
-          Please upload your resume and run the scraper & evaluator agent globally on the backend first!
+          No evaluation data found for this club. Make sure the scraper has run first.
         </div>
       )}
     </div>

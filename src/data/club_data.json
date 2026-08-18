@@ -1,7 +1,7 @@
 [
   {
-    "club_name": "Triton Quantitative Trading",
-    "scraped_at": "2026-04-14T00:14:04.655145",
+    "club_name": "TQT",
+    "scraped_at": "2026-08-18T19:28:40.697980",
     "description": "The primary goals of our student organization are to establish a collaborative ecosystem that fosters the joint creation of algorithmic, statistical, and trading models by students, while also ensuring they have access to comprehensive resources for continuous learning. We strive to facilitate interactions with industry experts, providing valuable insights and to connect students with the industry for practical experiences and mentorship from esteemed professors. TQT actively participates in trading competitions held nationally. Created : 1/28/2025 Status : Current Organization Type : Undergraduate Organization Email : tquantt@ucsd.edu Social Media : https://linktr.ee/tquantt Fund Manager : Kevin Antonelli | Triton Quantitative Trading",
     "key_people": [
       {
@@ -23,46 +23,46 @@
     ],
     "contact_email": "tquantt@ucsd.edu",
     "links": {
-      "website": "https://tritontradinggroup.com/",
-      "instagram": "https://www.instagram.com/tritontradingucsd/",
+      "website": "https://economics.ucsd.edu/undergraduate-program/resources/student-organizations/index.html",
+      "instagram": "https://www.instagram.com/tqt_at_ucsandiego?hl=en",
       "linktree": "https://linktr.ee/tquantt",
       "application": null
     },
     "recent_events": [
       {
-        "name": "About - Triton Quantitative Trading",
-        "date": null,
-        "description": "TQT Competes, UCSD Wins · IMC Trading Prosperity 3, 2025 · WorldQuant's International Quant Championship (IQC), 2024 · QuantConnect's League, 2025 · Northwestern",
-        "source": "web",
-        "link": "https://tquantt.com/about"
-      },
-      {
         "name": "Student Quant Club Wins QuantConnect’s Open Source Trading Competition | Computer Science",
         "date": null,
-        "description": "# Student Quant Club Wins QuantConnect’s Open Source Trading Competition. A team of up-and-coming quants, or future quantitative analysts, from UC San Diego secured first place in QuantConnect’s 2025 Q1 Open Quant League, an international quarterly quantitative trading competition. The investment cl",
+        "description": "A team of up-and-coming quants, or future quantitative analysts, from UC San Diego secured first place in QuantConnect’s 2025 Q1 Open Quant League, an international quarterly quantitative trading competition. The investment club is part of a student organization, Triton Quantitative Trading (TQT), a",
         "source": "web",
         "link": "https://cse.ucsd.edu/about/news/student-quant-club-wins-quantconnects-open-source-trading-competition"
       },
       {
-        "name": "We are proud to announce that UC San Diego's Triton Quantitative ...",
+        "name": "#quant #trading #ucsd #finance #tech #careerdevelopment | Rudy Osuna | 14 comments",
         "date": null,
-        "description": "UC San Diego's Triton Quantitative Trading team has emerged as the top performer in the Q3 Quant League Competition, achieving an impressive 27.4% profit!",
+        "description": "Triton Quantitative Trading (TQT) is officially launched for the 2025-26 academic year! From our kickoff event in the UC San Diego Computer Science and Engineering Department (CSE), to tabling with University of California, San Diego - Rady School of Management, to being featured at the UC San Diego",
         "source": "web",
-        "link": "https://www.instagram.com/p/DBcMeKCzDV4/"
+        "link": "https://www.linkedin.com/posts/rudy-osuna_quant-trading-ucsd-activity-7382500877376557056-N1s2"
       },
       {
-        "name": "Triton Trading Group invites motivated UCSD students to join a pre ...",
+        "name": "Triton Quantitative Trading (@tqt_at_ucsandiego) - Instagram",
         "date": null,
-        "description": "Join us this Thursday for the 6th Trading Program meeting! The Quant team will walk through the strategies they've been developing this semester",
+        "description": "TQT is building UCSD's talent pool for trading competitions, quant datathons, and tournaments. No finance or trading experience is needed. We're looking for",
         "source": "web",
-        "link": "https://www.instagram.com/p/DS5XLaTj5Wm/"
+        "link": "https://www.instagram.com/tqt_at_ucsandiego"
       },
       {
-        "name": "Quant Guild at UCSD's Triton Quantitative Trading - YouTube",
+        "name": "TQT Competes, UCSD Wins - Triton Quantitative Trading",
         "date": null,
-        "description": "... event - I am excited to see what the future has in store for TQT! I ... | Quant Guild at UCSD's Triton Quantitative Trading. 3.5K views",
+        "description": "Competition. TQT Competes, UCSD Wins. From national trading competitions to campus hackathons, our members put their research and strategies to the test.",
         "source": "web",
-        "link": "https://www.youtube.com/watch?v=915-fyEM9l8"
+        "link": "https://tquantt.com/competition"
+      },
+      {
+        "name": "TOMORROW TQT launch event!: - Food will be provided - Instagram",
+        "date": null,
+        "description": "Join us for the third AI/ML meeting! This will be our final meeting! It will serve as a summer wind-down & back-to-school warm up.",
+        "source": "web",
+        "link": "https://www.instagram.com/reel/DPQXIb7ABBZ"
       }
     ],
     "application_questions": [],

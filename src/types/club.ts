@@ -13,13 +13,22 @@ export interface ClubEvent {
 
 export interface ClubData {
   name: string;
-  college: string;
   about: string;
   people: ClubPerson[];
   poEmail: string;
   applicationLink: string;
   requiredFiles: string;
   events: ClubEvent[];
+  scrapedAt?: string;
+}
+
+export interface EvaluationData {
+  score: number | null;
+  score_reasoning: string;
+  strengths: string[];
+  weaknesses: string[];
+  talking_points: string[];
+  _error?: string;
 }
 
 export type ClubView = "brief" | "apply" | "updates";

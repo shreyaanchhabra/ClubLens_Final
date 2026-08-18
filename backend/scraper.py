@@ -48,18 +48,33 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 
+_TRAILING_CONNECTOR = re.compile(
+    r'\b(and|or|but|with|for|to|of|in|on|at|by|as|an|a|the|that|which|who|from|through|via|including|such)\s*$',
+    re.IGNORECASE,
+)
+
+def description_is_weak(text: str) -> bool:
+    """Return True if the description looks truncated or too short to be useful."""
+    if not text or len(text) < 120:
+        return True
+    return bool(_TRAILING_CONNECTOR.search(text.rstrip()))
+
 def extract_description(text):
-    # Find Purpose section
-    match = re.search(r'Purpose[\s\n:]+(.*?)(?=Community|Events|Principal Members|Registration|\Z)', text, re.IGNORECASE | re.DOTALL)
+    # Prefer the Purpose / About section if the studentorg page has one
+    match = re.search(
+        r'(?:Purpose|About)[\s\n:]+(.*?)(?=Community|Events|Principal Members|Registration|\Z)',
+        text, re.IGNORECASE | re.DOTALL
+    )
     if match:
         desc = clean_text(match.group(1))
-        if desc:
+        if desc and not description_is_weak(desc):
             return desc
-            
+
     cleaned = clean_text(text)
-    if not cleaned: return ""
+    if not cleaned:
+        return ""
     sentences = re.split(r'(?<=[.!?])\s+', cleaned)
-    return ' '.join(sentences[:5])
+    return ' '.join(sentences[:12])
 
 def extract_key_people(text):
     people = []
@@ -305,6 +320,22 @@ async def process_club(tavily_client, browser_use_client, club_name, semaphore):
                  elif not any(d in url for d in _social_domains):
                      if not club_data['links']['website']:
                          club_data['links']['website'] = url
+
+        # Fallback: if description is still weak, extract from the club's own website
+        if description_is_weak(club_data['description']) and club_data['links']['website']:
+            logging.debug(f"[{club_name}] Description weak/truncated — trying website fallback: {club_data['links']['website']}")
+            try:
+                site_extract = await tavily_client.extract(urls=[club_data['links']['website']])
+                for r in site_extract.get('results', []):
+                    site_text = r.get('raw_content', r.get('content', ''))
+                    if site_text:
+                        site_desc = extract_description(site_text)
+                        if site_desc and len(site_desc) > len(club_data['description']):
+                            club_data['description'] = site_desc
+                            logging.debug(f"[{club_name}] Website fallback description used ({len(site_desc)} chars).")
+                            break
+            except Exception as e:
+                logging.error(f"[{club_name}] Website description fallback failed: {e}")
 
         logging.debug(f"[{club_name}] Stage 1 Output - Website: {club_data['links']['website']}, IG: {club_data['links']['instagram']}, Linktree: {club_data['links']['linktree']}")
 

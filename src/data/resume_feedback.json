@@ -1,22 +1,22 @@
 {
-  "evaluated_at": "2026-04-14T00:15:19.736194",
+  "evaluated_at": "2026-08-18T20:48:48.838735",
   "clubs": [
     {
-      "club_name": "Triton Quantitative Trading",
-      "score": 7.2,
-      "score_reasoning": "The candidate has a strong foundation in computer science and data science, but lacks direct experience in quantitative trading. With some additional learning and experience, they could be a good fit for the club.",
+      "club_name": "TQT",
+      "score": 8.5,
+      "score_reasoning": "Strong quantitative and algorithmic trading experience with proven results and competition success, making a very good fit for TQT.",
       "strengths": [
-        "Relevant experience in data science and programming languages such as Python, which can be applied to quantitative trading models",
-        "Strong background in computer science, with a 4.0 GPA and relevant coursework in Data Structures & Algorithms, Discrete Math, and Calculus II",
-        "Experience with data-driven projects, such as improving sales efficiency by 12% through data-driven territory optimization and interactive visualizations"
+        "Proven quantitative strategy performance (45.8% vs market) and live deployment experience on QuantConnect",
+        "Top 0.7% ranking in IMC Trading’s algorithmic competition, demonstrating advanced algorithmic trading skills",
+        "Leadership as Engineering Manager and collaborative project delivery, aligning with TQT’s ecosystem focus"
       ],
       "weaknesses": [
-        "Lack of direct experience in quantitative trading, algorithmic trading, or statistical modeling",
-        "No clear evidence of participation in trading competitions or experience with trading platforms"
+        "Limited explicit statistical modeling or machine learning focus beyond scikit-learn",
+        "No documented industry mentorship or networking experience, which TQT values"
       ],
       "talking_points": [
-        "Emphasize the ability to apply data science skills to quantitative trading models and the potential to learn and grow with the club",
-        "Highlight the strong computer science background and relevant coursework, and express enthusiasm for applying these skills to trading and finance"
+        "Highlight the 45.8% outperformance and live deployment to showcase real-world trading impact",
+        "Emphasize IMC ranking and algorithmic bot architecture to align with TQT’s competition participation goals"
       ],
       "_raw": null
     }

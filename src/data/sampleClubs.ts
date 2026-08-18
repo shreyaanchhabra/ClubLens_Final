@@ -2,9 +2,8 @@ import { ClubData } from "@/types/club";
 import agentClubData from "./club_data.json";
 
 export const sampleClubDatabase: Record<string, ClubData> = {
-  "TQT|MIT": {
+  "TQT": {
     name: "TQT",
-    college: "MIT",
     about: "The Quantum Thinkers (TQT) is a student-run club dedicated to exploring quantum computing, quantum information theory, and their real-world applications. We host weekly seminars, hackathons, and reading groups.",
     people: [
       { role: "President", email: "president@tqt.mit.edu" },
@@ -19,9 +18,8 @@ export const sampleClubDatabase: Record<string, ClubData> = {
       { name: "Guest Lecture: Dr. Aaronson", date: "2026-04-28", description: "Scott Aaronson speaks on recent advances in quantum complexity theory.", source: "website" },
     ],
   },
-  "CSES|Stanford": {
+  "CSES": {
     name: "CSES",
-    college: "Stanford",
     about: "Computer Science Engineering Society (CSES) connects students with industry professionals, organizes career fairs, coding competitions, and technical workshops throughout the academic year.",
     people: [
       { role: "Chair", email: "chair@cses.stanford.edu" },
@@ -38,7 +36,7 @@ export const sampleClubDatabase: Record<string, ClubData> = {
   },
 };
 
-export function getClubData(name: string, college: string): ClubData | null {
+export function getClubData(name: string): ClubData | null {
   const agentClub = (agentClubData as any[]).find(
     (c: any) => c.club_name?.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(c.club_name?.toLowerCase())
   );
@@ -46,7 +44,6 @@ export function getClubData(name: string, college: string): ClubData | null {
   if (agentClub) {
     return {
       name: agentClub.club_name,
-      college: college,
       about: agentClub.description || "",
       people: agentClub.key_people ? agentClub.key_people.map((p: any) => ({
         role: p.name,
@@ -65,5 +62,5 @@ export function getClubData(name: string, college: string): ClubData | null {
     };
   }
 
-  return sampleClubDatabase[`${name}|${college}`] || null;
+  return sampleClubDatabase[name] || null;
 }

@@ -92,7 +92,7 @@ the resume and the club description. Score strictly — 8+ means genuinely stron
 
         try:
             res = await client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-20b",
                 temperature=0.2,
                 response_format={"type": "json_object"},
                 messages=[
